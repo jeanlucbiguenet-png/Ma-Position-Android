@@ -321,7 +321,7 @@ private String findRoad(Location location) {
 
     return bestCity != null ? bestCity : "Adresse non disponible";
 }
-            }
+            
 
             StringBuilder result = new StringBuilder();
 
