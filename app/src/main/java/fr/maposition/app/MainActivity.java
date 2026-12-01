@@ -131,6 +131,7 @@ page.addView(selectCommunes);
             Uri uri = data.getData();
             boolean routes = (requestCode == ROUTES_REQUEST);
 
+           boolean communes = (requestCode == COMMUNES_REQUEST);
             info.setText(routes
                     ? "Copie de la base des routes en cours..."
                     : "Copie de la base BAN en cours...");
