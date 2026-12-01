@@ -175,9 +175,11 @@ page.addView(selectCommunes);
                             output.getFD().sync();
                         }
 
-                        return routes
-                                ? "Copie de routes.db terminée."
-                                : "Copie de adresses.db terminée.";
+                     return communes
+        ? "Copie de communes.db terminée."
+        : routes
+        ? "Copie de routes.db terminée."
+        : "Copie de adresses.db terminée.";
 
                     } catch (Exception e) {
                         return "Erreur pendant la copie : " + e.getMessage();
