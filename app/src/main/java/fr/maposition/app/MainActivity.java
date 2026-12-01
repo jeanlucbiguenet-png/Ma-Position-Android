@@ -132,10 +132,11 @@ page.addView(selectCommunes);
             boolean routes = (requestCode == ROUTES_REQUEST);
 
            boolean communes = (requestCode == COMMUNES_REQUEST);
-            info.setText(routes
-                    ? "Copie de la base des routes en cours..."
-                    : "Copie de la base BAN en cours...");
-
+          info.setText(communes
+        ? "Copie de la base des communes en cours..."
+        : routes
+        ? "Copie de la base des routes en cours..."
+        : "Copie de la base BAN en cours...");
             new AsyncTask<Void, Void, String>() {
 
                 @Override
