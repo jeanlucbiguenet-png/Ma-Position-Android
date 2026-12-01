@@ -124,7 +124,8 @@ page.addView(selectCommunes);
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
 
-        if ((requestCode == DATABASE_REQUEST || requestCode == ROUTES_REQUEST)
+     if ((requestCode == DATABASE_REQUEST || requestCode == ROUTES_REQUEST
+        || requestCode == COMMUNES_REQUEST)
                 && resultCode == RESULT_OK
                 && data != null && data.getData() != null) {
 
