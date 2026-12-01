@@ -1,4 +1,4 @@
-
+F
 package fr.maposition.app;
 
 import android.Manifest;
@@ -52,7 +52,17 @@ public class MainActivity extends Activity {
         }
         return null;
     }
-
+    public static File getCommunesDatabaseFile(Context activity) {
+        File[] dirs = activity.getExternalFilesDirs(null);
+        if (dirs != null) {
+            for (File dir : dirs) {
+                if (dir != null && Environment.isExternalStorageRemovable(dir)) {
+                    return new File(dir, "communes.db");
+                }
+            }
+        }
+        return null;
+    }
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
