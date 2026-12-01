@@ -1,4 +1,4 @@
-F
+
 package fr.maposition.app;
 
 import android.Manifest;
