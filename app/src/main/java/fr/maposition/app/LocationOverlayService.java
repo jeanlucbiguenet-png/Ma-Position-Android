@@ -239,130 +239,112 @@ private String findRoad(Location location) {
 }
    
 
+private String findAddress(Location location) {
+    File databaseFile = MainActivity.getCommunesDatabaseFile(this);
 
-    private String findAddress(Location location) {
-        File databaseFile = MainActivity.getDatabaseFile(this);
-
-        if (databaseFile == null || !databaseFile.exists()) {
-            return "Base BAN introuvable";
-        }
-
-        SQLiteDatabase database = null;
-        Cursor cursor = null;
-
-        try {
-            database = SQLiteDatabase.openDatabase(
-                databaseFile.getAbsolutePath(),
-                null,
-                SQLiteDatabase.OPEN_READONLY
-            );
-
-            double latitude = location.getLatitude();
-            double longitude = location.getLongitude();
-            double cosLatitude = Math.cos(Math.toRadians(latitude));
-
-            String bestNumber = null;
-            String bestRep = null;
-            String bestStreet = null;
-            String bestCity = null;
-            double bestDistance = Double.MAX_VALUE;
-
-            double[] radii = {0.0005, 0.001, 0.002, 0.005, 0.01};
-
-            for (double radius : radii) {
-                double latRadius = radius;
-                double lonRadius = radius / Math.max(0.1, cosLatitude);
-
-                cursor = database.rawQuery(
-                    "SELECT numero, rep, nom_voie, nom_commune, lat, lon " +
-                    "FROM adresses " +
-                    "WHERE lat BETWEEN ? AND ? " +
-                    "AND lon BETWEEN ? AND ? LIMIT 5000",
-                    new String[] {
-                        String.valueOf(latitude - latRadius),
-                        String.valueOf(latitude + latRadius),
-                        String.valueOf(longitude - lonRadius),
-                        String.valueOf(longitude + lonRadius)
-                    }
-                );
-
-                while (cursor.moveToNext()) {
-                    double addressLat = cursor.getDouble(4);
-                    double addressLon = cursor.getDouble(5);
-
-                    float[] distance = new float[1];
-                    Location.distanceBetween(
-                        latitude, longitude,
-                        addressLat, addressLon,
-                        distance
-                    );
-
-                    if (distance[0] < bestDistance) {
-                        bestDistance = distance[0];
-                        bestNumber = cursor.getString(0);
-                        bestRep = cursor.getString(1);
-                        bestStreet = cursor.getString(2);
-                        bestCity = cursor.getString(3);
-                    }
-                }
-
-                cursor.close();
-                cursor = null;
-
-               if (bestDistance <= 50) break;
-            }
-
-           if (bestStreet == null || bestDistance > 50) {
-    String road = findRoad(location);
-
-    if (road != null) {
-        return road;
+    if (databaseFile == null || !databaseFile.exists()) {
+        return "Base communes introuvable";
     }
 
-    return bestCity != null ? bestCity : "Adresse non disponible";
+    SQLiteDatabase database = null;
+    Cursor cursor = null;
+
+    try {
+        database = SQLiteDatabase.openDatabase(
+            databaseFile.getAbsolutePath(),
+            null,
+            SQLiteDatabase.OPEN_READONLY
+        );
+
+        double latitude = location.getLatitude();
+        double longitude = location.getLongitude();
+
+        cursor = database.rawQuery(
+            "SELECT c.nom, c.geometrie FROM limites l " +
+            "JOIN communes c ON c.id = l.id " +
+            "WHERE l.min_lon <= ? AND l.max_lon >= ? " +
+            "AND l.min_lat <= ? AND l.max_lat >= ?",
+            new String[] {
+                String.valueOf(longitude),
+                String.valueOf(longitude),
+                String.valueOf(latitude),
+                String.valueOf(latitude)
+            }
+        );
+
+        while (cursor.moveToNext()) {
+            String nom = cursor.getString(0);
+            JSONObject geometrie = new JSONObject(cursor.getString(1));
+            String type = geometrie.getString("type");
+            JSONArray coords = geometrie.getJSONArray("coordinates");
+
+            if (type.equals("Polygon")) {
+                if (communeContient(latitude, longitude, coords)) {
+                    return nom;
+                }
+            }
+
+            if (type.equals("MultiPolygon")) {
+                for (int i = 0; i < coords.length(); i++) {
+                    if (communeContient(latitude, longitude,
+                            coords.getJSONArray(i))) {
+                        return nom;
+                    }
+                }
+            }
+        }
+
+        return "Commune introuvable";
+
+    } catch (Exception e) {
+        return "Erreur base communes";
+    } finally {
+        if (cursor != null) cursor.close();
+        if (database != null) database.close();
+    }
 }
-            
 
-            StringBuilder result = new StringBuilder();
+private boolean communeContient(double lat, double lon, JSONArray rings)
+        throws Exception {
 
-            if (bestNumber != null && !bestNumber.isEmpty()) {
-                result.append(bestNumber);
-                if (bestRep != null && !bestRep.isEmpty()) {
-                    result.append(" ").append(bestRep);
-                }
-                result.append(" ");
-            }
+    if (!pointDansAnneau(lat, lon, rings.getJSONArray(0))) {
+        return false;
+    }
 
-            result.append(bestStreet);
-
-            if (bestCity != null && !bestCity.isEmpty()) {
-                result.append("\n").append(bestCity);
-            }
-
-            return result.toString();
-
-        } catch (Exception e) {
-            return "Erreur lecture base BAN";
-        } finally {
-            if (cursor != null) cursor.close();
-            if (database != null) database.close();
+    for (int i = 1; i < rings.length(); i++) {
+        if (pointDansAnneau(lat, lon, rings.getJSONArray(i))) {
+            return false;
         }
     }
 
-    private void setBubbleText(String value) {
-        if (bubble != null) bubble.setText(value);
+    return true;
+}
+
+private boolean pointDansAnneau(double lat, double lon, JSONArray ring)
+        throws Exception {
+
+    boolean inside = false;
+
+    for (int i = 0, j = ring.length() - 1; i < ring.length(); j = i++) {
+        JSONArray p1 = ring.getJSONArray(i);
+        JSONArray p2 = ring.getJSONArray(j);
+
+        double x1 = p1.getDouble(0);
+        double y1 = p1.getDouble(1);
+        double x2 = p2.getDouble(0);
+        double y2 = p2.getDouble(1);
+
+        if ((y1 > lat) != (y2 > lat) &&
+            lon < (x2 - x1) * (lat - y1) / (y2 - y1) + x1) {
+            inside = !inside;
+        }
     }
 
-    @Override
-    public void onStatusChanged(String provider, int status, Bundle extras) { }
-
-    @Override
-    public void onProviderEnabled(String provider) { }
-
-    @Override
-    public void onProviderDisabled(String provider) {
-        setBubbleText("Activez le GPS");
-    }
+    return inside;
+}
+  private void setBubbleText(String value) {
+    if (bubble != null) bubble.setText(value);
+}
 
     @Override
     public void onDestroy() {
