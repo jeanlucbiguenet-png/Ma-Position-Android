@@ -26,7 +26,7 @@ public class MainActivity extends Activity {
     private static final int LOCATION_REQUEST = 10;
     private static final int DATABASE_REQUEST = 20;
     private static final int ROUTES_REQUEST = 21;
-
+private static final int COMMUNES_REQUEST = 22;
     private TextView info;
 
     public static File getDatabaseFile(Context activity) {
@@ -91,7 +91,9 @@ public class MainActivity extends Activity {
         Button selectRoutes = new Button(this);
         selectRoutes.setText("Choisir la base des routes");
         page.addView(selectRoutes);
-
+Button selectCommunes = new Button(this);
+selectCommunes.setText("Choisir la base des communes");
+page.addView(selectCommunes);
         Button start = new Button(this);
         start.setText("Afficher le bandeau");
         page.addView(start);
