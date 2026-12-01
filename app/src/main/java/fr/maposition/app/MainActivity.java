@@ -106,6 +106,7 @@ page.addView(selectCommunes);
 
         select.setOnClickListener(v -> chooseDatabase(DATABASE_REQUEST));
         selectRoutes.setOnClickListener(v -> chooseDatabase(ROUTES_REQUEST));
+        selectCommunes.setOnClickListener(v -> chooseDatabase(COMMUNES_REQUEST));
         start.setOnClickListener(v -> prepareAndStart());
 
         stop.setOnClickListener(v ->
