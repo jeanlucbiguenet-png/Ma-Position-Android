@@ -141,10 +141,11 @@ page.addView(selectCommunes);
                 @Override
                 protected String doInBackground(Void... unused) {
                     try {
-                        File destination = routes
-                                ? getRoutesDatabaseFile(MainActivity.this)
-                                : getDatabaseFile(MainActivity.this);
-
+                     File destination = communes
+        ? getCommunesDatabaseFile(MainActivity.this)
+        : routes
+        ? getRoutesDatabaseFile(MainActivity.this)
+        : getDatabaseFile(MainActivity.this);
                         if (destination == null) {
                             return "Carte SD introuvable.";
                         }
